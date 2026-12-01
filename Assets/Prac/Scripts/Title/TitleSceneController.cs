@@ -7,9 +7,11 @@ namespace Prac.Title
     public class TitleSceneController : MonoBehaviour
     {
         [SerializeField] private Button startButton;
+        [SerializeField] private NewVersionPanel newVersionPanel;
 
         private void Start()
         {
+            newVersionPanel.Initialize();
             startButton.onClick.AddListener(MoveToHome);
         }
 
