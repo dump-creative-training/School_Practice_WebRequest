@@ -2,7 +2,6 @@ using System;
 
 namespace Prac.Network
 {
-
     [Serializable]
     public class GachaResult
     {
