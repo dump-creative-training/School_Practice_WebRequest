@@ -1,5 +1,7 @@
+using System.Threading.Tasks;
 using Core;
 using UnityEngine;
+using UnityEngine.Networking;
 using UnityEngine.UI;
 
 namespace Prac.CharacterList
@@ -10,12 +12,27 @@ namespace Prac.CharacterList
         [SerializeField] private CharacterIcon iconPrefab;
         [SerializeField] private Transform listParent;
 
-        private void Start()
+        private async Task Start()
         {
             backButton.onClick.AddListener(() => SceneManager.Instance.LoadScene("Home"));
 
-            int[] dummyIds = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 1, 2, 3, 4, 5 };
-            MakeList(dummyIds);
+            Network.CharacterList list = await GetCharacterListAsync(2);
+            MakeList(list.CharacterIds);
+        }
+
+        private async Task<Network.CharacterList> GetCharacterListAsync(int userId)
+        {
+            using UnityWebRequest req = UnityWebRequest.Get("https://sample-api.creativetraining.jp/api/characters?userId=" + userId);
+            UnityWebRequestAsyncOperation op = req.SendWebRequest();
+
+            while (!op.isDone)
+            {
+                await Task.Yield();
+            }
+
+            if (req.result != UnityWebRequest.Result.Success) return null;
+            string json = req.downloadHandler.text;
+            return JsonUtility.FromJson<Network.CharacterList>(json);
         }
 
         private void MakeList(int[] characterIds)
